@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Las Crónicas del Viento Helado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #1a202c; /* Un fondo oscuro que realza el libro */
+            background-image: url('https://www.transparenttextures.com/patterns/ice-age.png'); /* Textura sutil de hielo */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'EB Garamond', serif;
+        }
+        
+        /* La portada del libro */
+        #book-cover {
+            width: 60vw;
+            max-width: 500px;
+            height: 80vh;
+            max-height: 700px;
+            background-color: #4a0404; /* Rojo sangre oscuro */
+            border: 4px solid #a88b47; /* Borde dorado */
+            border-radius: 8px 16px 16px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #f0e6c0; /* Texto dorado pálido */
+            cursor: pointer;
+            transition: all 0.5s ease-out;
+            box-shadow: 10px 10px 30px rgba(0,0,0,0.7);
+            padding: 2rem;
+        }
+        #book-cover:hover {
+            transform: scale(1.02);
+            box-shadow: 15px 15px 40px rgba(0,0,0,0.8);
+        }
+        #book-cover h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            border-bottom: 2px solid #a88b47;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        #book-cover p {
+            font-size: 1.25rem;
+            font-style: italic;
+        }
+        #book-cover .open-prompt {
+            margin-top: 4rem;
+            font-size: 1rem;
+            opacity: 0.8;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        /* El contenedor del libro abierto */
+        #book-container {
+            width: 95vw;
+            max-width: 1400px;
+            height: 90vh;
+            background-color: #3a2d1e; /* Color del cuero de la cubierta interior */
+            border-radius: 12px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            display: none; /* Oculto al inicio */
+            flex-direction: column;
+            padding: 2rem;
+        }
+
+        /* El área que contiene las páginas */
+        #book-spread {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem; /* El espacio entre páginas */
+            position: relative;
+        }
+        
+        /* Simulación de la sombra del lomo */
+        #book-spread::before {
+            content: '';
+            position: absolute;
+            left: calc(50% - 0.5rem);
+            top: -1rem;
+            bottom: -1rem;
+            width: 1rem;
+            background: linear-gradient(to right, 
+                rgba(0,0,0,0.2), 
+                rgba(0,0,0,0.5) 40%, 
+                rgba(0,0,0,0.5) 60%, 
+                rgba(0,0,0,0.2)
+            );
+            z-index: 1;
+        }
+
+        /* Estilo de una página individual */
+        .page {
+            background-color: #fdfaf0; /* Color pergamino */
+            color: #2d1e10; /* Color tinta oscura */
+            padding: 2.5rem 3rem;
+            border: 1px solid #dcd1b8;
+            border-radius: 6px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3) inset;
+            overflow-y: hidden; /* <--- CAMBIO: Eliminado el scroll */
+            line-height: 1.7;
+            font-size: 1.1rem;
+            z-index: 2;
+        }
+        .page h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #5c2c0c;
+            border-bottom: 2px solid #bda37e;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .page h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #5c2c0c;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .page p {
+            margin-bottom: 1rem;
+        }
+        .page ul {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 1rem;
+        }
+        .page li {
+            position: relative;
+            padding-left: 1.75rem;
+            margin-bottom: 0.75rem;
+        }
+        /* Viñeta personalizada */
+        .page li::before {
+            content: '❄️';
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 0.9rem;
+            color: #5c2c0c;
+        }
+        
+        /* --- ELIMINADO ---
+           Se quitaron los estilos de scrollbar
+           ya que overflow es 'hidden'
+        --- --- */
+
+
+        /* Navegación */
+        #book-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            color: #f0e6c0;
+        }
+        .nav-button {
+            background-color: #a88b47;
+            color: #3a2d1e;
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .nav-button:hover:not(:disabled) {
+            background-color: #f0e6c0;
+            box-shadow: 0 0 10px #f0e6c0;
+        }
+        .nav-button:disabled {
+            background-color: #6b5a3a;
+            color: #9c8a6f;
+            cursor: not-allowed;
+        }
+        #page-indicator {
+            font-size: 1.2rem;
+            font-style: italic;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        /* Almacén de contenido de páginas */
+        #page-storage {
+            display: none;
+        }
+
+        /* Responsividad para móviles */
+        @media (max-width: 768px) {
+            body {
+                min-height: 0;
+                padding: 0.5rem;
+            }
+            #book-cover {
+                width: 90vw;
+                height: 70vh;
+            }
+            #book-container {
+                width: 100%;
+                height: auto;
+                min-height: 95vh;
+                padding: 1rem;
+            }
+            #book-spread {
+                grid-template-columns: 1fr; /* Una sola columna */
+                gap: 1rem;
+            }
+            /* En móvil, la "página izquierda" se oculta */
+            #page-left {
+                display: none;
+            }
+            /* Y la "página derecha" ocupa todo */
+            #page-right {
+                grid-column: 1 / -1;
+            }
+            #book-spread::before {
+                display: none; /* Ocultar el lomo */
+            }
+            .page {
+                padding: 1.5rem;
+                font-size: 1rem;
+                line-height: 1.6;
+            }
+            #book-navigation {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PORTADA DEL LIBRO -->
+    <div id="book-cover">
+        <h1>Las Crónicas del Viento Helado</h1>
+        <p>Un extracto del diario de Zakariah</p>
+        <span class="open-prompt">[ Hacer clic para abrir ]</span>
+    </div>
+
+    <!-- CONTENEDOR DEL LIBRO (Oculto) -->
+    <div id="book-container">
+        
+        <!-- LAS PÁGINAS -->
+        <div id="book-spread">
+            <!-- La página izquierda -->
+            <div id="page-left" class="page">
+                <!-- Contenido se carga aquí -->
+            </div>
+            <!-- La página derecha -->
+            <div id="page-right" class="page">
+                <!-- Contenido se carga aquí -->
+            </div>
+        </div>
+        
+        <!-- NAVEGACIÓN -->
+        <div id="book-navigation">
+            <button id="cover-button" class="nav-button">Portada</button>
+            <span id="page-indicator">Páginas 0 - 1</span>
+            <div>
+                <button id="prev-page" class="nav-button">Anterior</button>
+                <button id="next-page" class="nav-button ml-2">Siguiente</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ALMACÉN DE CONTENIDO (Aquí se guarda todo el texto) -->
+    <div id="page-storage">
+
+        <!-- Página 0 (Título interior) -->
+        <template>
+            <div class="h-full flex flex-col justify-center items-center text-center -mt-8"> <!-- Ajuste de centrado -->
+                <h1 style="font-family: 'Cinzel', serif; font-size: 2.5rem; font-weight: 700; color: #5c2c0c;">Las Crónicas del Viento Helado</h1>
+                <p class="mt-4 text-xl italic">Un extracto del diario de Zakariah</p>
+                <div class="mt-20 text-4xl text-gray-400">
+                    ❄️
+                </div>
+            </div>
+        </template>
+
+        <!-- Página 1 (Prólogo - Mundo) -->
+        <template>
+            <h2>Prólogo: La Noche Eterna</h2>
+            <p>Esta no es una tierra para los vivos.</p>
+            <p>El Valle del Viento Helado, el punto más septentrional de la civilización, yace postrado bajo la tiranía de una noche que ya dura dos años. El sol ha sido desterrado de los cielos. El mundo está encadenado al hielo, y su carcelera tiene un nombre: <strong>Auril, la Doncella de la Escarcha</strong>.</p>
+            <p>Cada crepúsculo, la diosa menor cabalga los cielos en su roc glacial, tejiendo un velo de oscuridad y auroras crueles que ahogan la luz del día. Su Rima, la escarcha eterna, lo cubre todo. Los grandes glaciares, como el Espinazo del Mundo, avanzan como gigantes dormidos, amenazando con devorar lo poco que queda.</p>
+            <p>Y luego están las <strong>Diez Ciudades</strong>.</p>
+        </template>
+        
+        <!-- Página 2 (Prólogo - Mundo Cont.) -->
+        <template>
+            <p class="mt-12">Bryn Shander, Easthaven, Caer-Dineval... nombres que alguna vez significaron refugio para proscritos, fugitivos y pioneros. Hoy, son poco más que tumbas heladas habitadas por fantasmas. La gente sobrevive de la pesca de la trucha cabezona en lagos congelados y de la caza en una tundra donde nada prospera.</p>
+            <p>La desesperación ha parido una devoción terrible. Para aplacar la ira de la diosa, las ciudades ofrecen sacrificios. Algunos queman comida valiosa. Otros, calor. Y otros... ofrecen a su propia gente al frío aullante, esperando comprar un día más de existencia miserable.</p>
+            <p>Es en este mundo roto, bajo un cielo sin sol, donde comienza nuestra historia.</p>
+        </template>
+
+        <!-- Página 3 (Prólogo - Personajes) -->
+        <template>
+            <h2>Prólogo: La Compañía</h2>
+            <p>No elegimos esta senda. Fuimos arrojados a ella, un grupo de almas dispares unidas por el simple instinto de sobrevivir. Nosotros somos la compañía:</p>
+            <ul>
+                <li>
+                    <strong>Suzie:</strong> Nuestra luz en la oscuridad. Una clériga cuya amabilidad y poder sanador son, a menudo, lo único que se interpone entre nosotros y una tumba helada. Es el corazón del grupo, aunque su compasión a veces choca con la crueldad de esta tierra.
+                </li>
+                <li>
+                    <strong>Drax:</strong> De manos rápidas y moralidad... flexible. Donde hay un bolsillo que hurgar o una trampa que activar, allí está él. Su sigilo es una herramienta valiosa, aunque su curiosidad nos ha costado caro más de una vez.
+                </li>
+                <li>
+                    <strong>Leonard:</strong> El pilar. Un guerrero de temple inquebrantable, cuya fuerza física solo es igualada por el peso de su pasado. La pérdida de su mentor, Jojo, lo ha marcado, pero sigue siendo nuestro escudo contra el horror.
+                </li>
+            </ul>
+        </template>
+
+        <!-- Página 4 (Prólogo - Personajes Cont.) -->
+        <template>
+             <ul class="mt-12">
+                <li>
+                    <strong>Belisiel:</strong> La flama de Lathander. Una clériga cuya fe es tan brillante como abrasiva. No tiene paciencia para la diplomacia, pero su devoción es un arma que ha hecho retroceder a la oscuridad más de una vez. Directa, terca y absolutamente leal.
+                </li>
+                <li>
+                    <strong>Zakariah:</strong> Y yo. El cronista, el fuego en el frío. Un curioso por naturaleza, quizás demasiado para mi propio bien. Donde otros ven un peligro que evitar, yo veo un misterio que resolver. Mi conexión con el fuego es mi don y mi maldición en esta tierra eterna de hielo.
+                </li>
+            </ul>
+            <p>No somos héroes. Somos supervivientes. Y este es el diario de nuestra travesía.</p>
+            <p class="text-right italic pr-4">- Zacariah</p>
+        </template>
+
+        <!-- Página 5 (Capítulo 1) -->
+        <template>
+            <h2>Capítulo 1: Bienvenida Gélida</h2>
+            <p>Nuestra crónica no comienza con gloria, sino con el gélido aliento de la desesperación. Fuimos capturados, prisioneros de una secta de fanáticos devotos a Auril. Sus cánticos eran tan fríos como el hielo que nos rodeaba, y el destino que nos preparaban parecía sellado.</p>
+            <p>La salvación llegó de la forma más improbable: una aparición del bosque, un conejo cuyas astas de ciervo cortaban la penumbra. Era un espíritu de la naturaleza, una señal de que el mundo antiguo aún no se había rendido.</p>
+            <p>En lugar de aceptar esta bendición y huir, algo se encendió en nosotros. Atacamos. La sangre de los cultistas manchó la nieve prístina, y en el caos logramos liberar a otro cautivo, un entrenador de perros llamado <strong>Norbet "Pulga Bizarra"</strong>.</p>
+        </template>
+
+        <!-- Página 6 (Capítulo 1 - Cont.) -->
+        <template>
+            <p class="mt-12">La criatura del bosque, nuestra salvadora, nos guio. Escalamos una cascada congelada, un muro de cristal que desafiaba la gravedad, hasta alcanzar su santuario en la cima de la montaña: unas aguas termales que humeaban contra el cielo ártico. Allí, el espíritu reveló su forma mortal: <strong>Adalia "Pétalo de Invierno"</strong>.</p>
+            <p>Recuperamos nuestras fuerzas en aquel oasis imposible. Con el vapor sanando nuestros pulmones quemados por el frío y la guía de Adalia resonando en nuestras mentes, emprendimos el arduo camino hacia la primera de las Diez Ciudades: <strong>Easthaven</strong>.</p>
+        </template>
+
+        <!-- Página 7 (Capítulo 2) -->
+        <template>
+            <h2>Capítulo 2: La Sombra de Easthaven</h2>
+            <p>Llegamos a Easthaven no como viajeros, sino como testigos. La ciudad estaba congregada en un silencio tenso, roto solo por el viento. En la plaza, presenciamos la justicia del Valle: la ejecución pública de un mago, acusado de una serie de asesinatos atroces. Quien dictaba la sentencia era el Capitán de la Guardia, <strong>Arlaggath "Oreja Cortada"</strong>, un hombre cuya reputación parecía tallada en el mismo glaciar.</p>
+            <p>Una vez que la escarcha reclamó al mago, la vida en Easthaven reanudó su curso sombrío. Exploramos la ciudad: visitamos "La Estrella del Norte" para reabastecernos y encontramos reposo en la posada "La Dama Blanca", regentada por un dueño tan excéntrico como el nombre del local.</p>
+            <p>La guardia de la ciudad subastó las pertenencias del ejecutado. Movidos por la intuición, o quizás por simple codicia, pujamos y ganamos sus restos mundanos: una maleta, un bastón nudoso y su libro de conjuros.</p>
+        </template>
+        
+        <!-- Página 8 (Capítulo 2 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">Con la esperanza de encontrar respuestas que el mago se llevó a la tumba, investigamos su habitación. No encontramos pistas, solo a un ser miserable: un pequeño demonio llamado <strong>Jol "Escupitajo Agrio"</strong>, cuya cobardía solo era superada por su inutilidad.</p>
+            <p>Con las manos vacías, nos dirigimos a la taberna "La Trucha Mojada". Pero el destino en este valle siempre es macabro. En un callejón, nos topamos con otro cadáver: un enano, atravesado por una grotesca esquirla de hielo carmesí. La guardia no tardó en llegar, y sus miradas nos señalaron como sospechosos.</p>
+            <p>Fue entonces cuando intervino <strong>Hilin "Destructora de Trolls"</strong>. La enana nos salvó del aprieto, pero su ayuda tenía un precio. Nos encomendó una tarea que la guardia no podía o no quería resolver: encontrar al verdadero asesino en serie que acechaba Easthaven, un hombre conocido solo como <strong>Stephek "De las Ruedas Cuadradas"</strong>, y traerlo ante la justicia.</p>
+        </template>
+
+        <!-- Página 9 (Capítulo 3) -->
+        <template>
+            <h2>Capítulo 3: Sangre en el Ferry</h2>
+            <p>Siguiendo el encargo de Arlaggath, rastreamos a nuestro objetivo hasta el ferry de la ciudad, una silueta fantasma contra el hielo del lago. Al principio, parecía desierto. Sin embargo, unas huellas sutiles en la nieve delataban presencias invisibles.</p>
+            <p>Dentro de una cabaña en la popa, encontramos la respuesta al misterio del enano asesinado: dos cadáveres. Uno era el enano que buscábamos; el otro, un doppelganger que había tomado su lugar. Nuestra misión se complicó cuando un enano de piel oscura, un Duergar, nos interceptó con ballesta en mano, exigiendo respuestas sobre la muerte de su hermano.</p>
+            <p>La negociación fue tensa. Parecía que la diplomacia prevalecería: llevaríamos el cuerpo del caído como prueba de la misión cumplida, y los enanos se retirarían en paz.</p>
+            <p>Pero la prudencia dura poco en este grupo. Drax, incapaz de resistir la tentación de hurgar, activó una trampa. La tregua se hizo añicos. El combate estalló en la cubierta helada.</p>
+        </template>
+
+        <!-- Página 10 (Capítulo 3 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">Fue una lucha brutal. Varios estuvimos al borde de la muerte; Leonard y yo mismo, Zakariah, quedamos maltrechos, manteniéndonos en pie solo gracias a la intervención divina de nuestras clérigas, Susie y Belisiel. El enfrentamiento terminó justo cuando la guardia llegó. Arlaggath, con sospecha en los ojos, intentó culparnos de incendiar el ferry, pero no pudo hacer más que pagarnos. Misión cumplida, a un alto precio.</p>
+            <p>Buscamos descanso en la taberna. Allí, la compañía se dispersó: Belisiel abordó a un mago, Susie y Leonard se reunieron con la <strong>Espada Flameante</strong>, y yo (Zakariah) compré un boleto para el <strong>Circo de la Veta de Hielo</strong>. Entre secretos, apuestas fallidas y nuevas alianzas, la noche en Easthaven nos dio un breve respiro.</p>
+        </template>
+
+        <!-- Página 11 (Capítulo 4) -->
+        <template>
+            <h2>Capítulo 4: El Camino a Bryn Shander</h2>
+            <p>La noche en Easthaven aún guardaba secretos. Susie averiguó por Norbert. Belisiel obtuvo la descripción de una maga tiefling albina, la autora de su maldición. Leonard recibió una advertencia sobre una drow peligrosa.</p>
+            <p>Al día siguiente, nos unimos a la Espada Flameante. Para nuestra sorpresa, el propio Norbert conducía el trineo hacia Bryn Shander. El viaje fue todo menos tranquilo. Una manada de cabras hostiles, antinaturalmente agresivas, nos persiguió. Entre ellas, una figura montada nos observaba desde la distancia. Solo la velocidad del trineo nos mantuvo a salvo.</p>
+            <p>En Bryn Shander, la ciudadela central, fuimos testigos de una crisis de fe en la iglesia de la Espada Flameante. Dori discutía con Markham, un traedor de la mañana que había perdido la esperanza, antes de anunciar su partida a Car-Dineval.</p>
+        </template>
+
+        <!-- Página 12 (Capítulo 4 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">En el mercado, un gnomo con traje de oso, <strong>Knobberknocker</strong>, nos encomendó investigar en Buena Birra, origen de la primera expedición fallida contra Auril.</p>
+            <p>Nuestra atención se desvió hacia el circo. Una multitud se agolpaba alrededor de un cuerpo crucificado con hielo. Reconocí con horror a <strong>Balthazar</strong>, mi conocido. Sin embargo, un guardia "demasiado entusiasta" resultó ser el propio Balthazar disfrazado. Al despedirse, me aseguró que me esperaba en la función.</p>
+            <p>La intriga creció. En los terrenos del circo, Leonard usó su Sentido Divino y reveló una verdad escalofriante: "Stephen", el supuesto humano de ojos azules, era en realidad un no-muerto.</p>
+        </template>
+
+        <!-- Página 13 (Capítulo 4 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">De regreso a la ciudad, un grupo de enanos pidió ayuda: su entrega de lingotes de hierro había sido atacada por yetis. Aceptamos, pero en el trayecto fuimos asaltados de nuevo por las mismas cabras demoníacas. Esta vez, las clérigas sufrieron el grueso del ataque.</p>
+            <p>Al llegar al lugar del ataque de los yetis, encontramos un rastro dividido: las huellas del trineo por un lado, y las marcas de los monstruos por otro. Dos caminos, una sola decisión.</p>
+        </template>
+
+        <!-- Página 14 (Capítulo 5) -->
+        <template>
+            <h2>Capítulo 5: El Mentor Congelado</h2>
+            <p>Elegimos seguir las huellas del trineo. Pronto, unos pequeños espíritus, <strong>Chwingas</strong>, decidieron "jugar" con nosotros, casi destrozando la ropa de Leonard. Mi paciencia se agotó, y apagué sus risas con fuego.</p>
+            <p>Retomamos la marcha y encontramos a los verdaderos culpables: goblins. Tras una breve batalla, recuperamos el cargamento.</p>
+            <p>En el camino de regreso, un búho comenzó a seguirnos. Mi paranoia crecía, y a pesar de los intentos de Belisiel por calmarme, lancé mis llamas contra el ave. El horror me invadió al descubrir que era Adalia. Tras disculparme, nos reveló la naturaleza de los Chwingas y, como gratitud, nos entregó bellotas doradas mágicas, que usamos para invocar ciervos que arrastraran el pesado trineo.</p>
+        </template>
+
+        <!-- Página 15 (Capítulo 5 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">En Bryn Shander, entregamos el trineo y cobramos nuestra paga. La noche nos llevó a una taberna, donde los hilos de nuestros destinos volvieron a enredarse.</p>
+            <p>Aceptamos una nueva misión: descubrir por qué no llegaba la cerveza desde Buena Birra.</p>
+            <p>Y entonces, Belisiel notó algo en un rincón: una estatua de hielo que nunca se derretía. El nombre bajo ella era <strong>Jojo</strong>, el maestro de Leonard.</p>
+            <p>Lo que parecía un adorno macabro era una tumba. Era él, atrapado en un hielo mágico y eterno. Leonard, incapaz de contener el dolor, estalló en frustración y salió de la taberna. Regresó más tarde, más calmado, pero con una nueva y terrible carga sobre sus hombros.</p>
+        </template>
+
+        <!-- Página 16 (Capítulo 6) -->
+        <template>
+            <h2>Capítulo 6: El Zumbido de Buena Birra</h2>
+            <p>Tras la impactante revelación, Vellington nos acompañó, reflexionando sobre los motivos de Auril. El descanso fue breve. Belisiel, inconforme con mi postura religiosa, subió a mi cama para orar por mi alma. Fue entonces cuando notó algo: un pequeño muñeco con forma de tiefling y ojos amarillos, observándonos desde la oscuridad.</p>
+            <p>Al amanecer, partimos hacia Buena Birra. El pueblo emanaba un aire desolado, acompañado por un extraño zumbido de abejas. Encontramos a un hombre de pecho descubierto, postrado ante un ídolo de Auril, su fe helada e inquebrantable.</p>
+        </template>
+        
+        <!-- Página 17 (Capítulo 6 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">En el bosque cercano, la cazadora Fef nos guio hasta los cuerpos de una masacre recente. Siguiendo las huellas, un Chwinga nos hizo participar en otro de sus juegos, destrozando nuestras prendas de invierno antes de bendecirnos con su toque.</p>
+            <p>Más profundo en el bosque, encontramos la boca de una cueva. Desde dentro se oían gruñidos. El responsable de la masacre estaba allí. Con cautela, preparamos una trampa, debatiéndonos entre el riesgo y la prudencia, mientras algo en la oscuridad respiraba y esperaba.</p>
+        </template>
+
+        <!-- Página 18 (Capítulo 7) -->
+        <template>
+            <h2>Capítulo 7: Diplomacia Gigante</h2>
+            <p>La indecisión dio paso a la acción. Entramos. En la cueva no había una bestia, sino un orco de intelecto limitado llamado <strong>"Friend"</strong>, a quien Belisiel convenció rápidamente de que éramos amigos.</p>
+            <p>Poco después apareció <strong>Dugh</strong>, un gigante, curioso por la intrusión. Con paciencia, ganamos su confianza. Mientras Drax y yo explorábamos, encontramos una tumba antigua. Al tocar dos reliquias en su interior, tuvimos visiones extrañas. El instinto nos hizo devolverlas.</p>
+        </template>
+
+        <!-- Página 19 (Capítulo 7 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">La calma se rompió con la llegada de <strong>Gagh</strong>, otro gigante. La negociación comenzó. Belisiel asumió el liderazgo con una fe temeraria, lanzando un discurso tan intenso que logré dormirme en plena charla. Aun así, funcionó. Los gigantes dejarían de atacar los cargamentos de hidromiel a cambio de que Belisiel y Susie bendijeran a su hijo cada treinta días.</p>
+            <p>Abandonamos la cueva. Fef nos recibió, atónita por vernos vivos. En el pueblo, <strong>Kendrick</strong>, el vocero, nos recompensó.</p>
+            <p>De regreso a Bryn Shander, caímos en cuenta de que habíamos olvidado el encargo de Knobberknocker. En la taberna, encontramos a un Norbert ebrio, confesando sus culpas. La jornada parecía concluir, hasta que Hili me interceptó en la taberna, poniendo fin a mi tranquilidad.</p>
+        </template>
+
+        <!-- Página 20 (Capítulo 8) -->
+        <template>
+            <h2>Capítulo 8: El Circo de la Veta de Hielo</h2>
+            <p>En la taberna, Leonard consultó a Elaug sobre su espada. Mientras tanto, Susie, sin saberlo, me rescató de la persistencia de Hilinn, permitiéndome huir.</p>
+            <p>Decidimos ir al Circo de la Veta de Hielo... con siete horas de antelación. La impaciencia tuvo recompensa: escuchamos a Balthazar y Torrga discutir. Balthazar abandonó la carpa enfurecido, explicando que su marioneta principal había desaparecido.</p>
+            <p>Fue entonces cuando Belisiel, con una naturalidad escalofriante, comentó que había visto un muñeco observándome mientras dormía. Revisé mi mochila. Allí estaba. El pequeño títere suplicaba no regresar. Para evitar conflictos, acepté devolverlo a Balthazar a cambio de un asiento VIP.</p>
+        </template>
+
+        <!-- Página 21 (Capítulo 8 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">El ambiente se tensó cuando <strong>Sephek</strong>, el guardaespaldas de Torrga (y el asesino que Hilin nos mandó a buscar en Easthaven), se dirigió a la carpa principal. Lo seguimos. El enfrentamiento fue inevitable.</p>
+            <p>El primer combate fue brutal. Abrí con fuego, atrayendo toda la ira del no-muerto. Me dejó al borde de la muerte en segundos. Susie me rescató y Belisiel logró repelerlo con el resplandor de Lathander.</p>
+        </template>
+        
+        <!-- Página 22 (Capítulo 8 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">Nos reagrupamos y volvimos a intentarlo. Sephek nos esperaba. El segundo asalto fue peor. Derribó a Susie, luego a Leonard y finalmente a mí. Solo Belisiel quedó en pie.</p>
+            <p>Fue entonces cuando Leonard, recuperando la consciencia gracias a los esfuerzos de su compañera antes de caer, liberó la bendición del bosque. Una explosión de luz nos sanó a todos.</p>
+        </template>
+        
+        <!-- Página 23 (Capítulo 8 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">El tercer combate fue la batalla final. Agotamos cada hechizo, cada aliento, cada ápice de voluntad, hasta que finalmente, el asesino helado cayó.</p>
+            <p>De regreso en la taberna, Hilinn nos recibió con satisfacción. Sus sospechas sobre Sephek eran ciertas. Nos entregó la recompensa y anunció un futuro encargo: dos mil monedas de oro.</p>
+        </template>
+
+        <!-- Página 24 (Capítulo 8 - Cont.) -->
+        <template>
+            <p class="mt-12">Mientras el grupo hablaba con Elaug, noté que Leonard se había apartado. Fui a acompañarlo. Compartimos una breve, pero sincera, charla de camaradería. Belisiel, por su parte, aceptaba un nuevo encargo de Jirco, un pescador angustiado por un monstruo en las aguas.</p>
+            <p>Con heridas aún frescas, una reputación creciente y nuevos desafíos en el horizonte, la noche cayó sobre Bryn Shander. El peso de nuestras acciones comenzaba a sentirse en la tundra helada.</p>
+        </template>
+        
+        <!-- Página 25 (Capítulo 9) -->
+        <template>
+            <h2>Capítulo 9: El Desierto Blanco</h2>
+            <p>La noche cayó sobre Bryn Shander y el grupo permaneció un rato más en la taberna. Entre bromas, historias y el sonido familiar de copas entrechocando, el cansancio comenzó a pesar… para todos menos para mí, Zakariah.</p>
+            <p>Hilinn me arrastró con determinación a una habitación privada. Allí, tras una breve pero significativa charla, fui oficialmente bienvenido a los <strong>Harpistas</strong>. Recibí una misión adicional, tan misteriosa como mi anfitriona. Con un leve desconcierto y una mezcla de orgullo, me despedí y finalmente me retiré a dormir.</p>
+            <p>A la mañana siguiente, la compañía debatió sus próximos pasos. Había muchas deudas y promesas pendientes, pero decidimos retomar el camino hacia Buena Birra.</p>
+        </template>
+        
+        <!-- Página 26 (Capítulo 9 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">La suerte nos acompañó al llegar. En el bosque, en lugar de los siniestros susurradores, nos encontramos con Fef, quien nos alertó sobre nuevos disturbios en el pueblo. El grupo se apresuró a intervenir en los extraños rituales que estaban teniendo lugar.</p>
+            <p>Logramos salvar sin contratiempos a los dos primeros grupos de aldeanos —algunos agradecidos, otros claramente resentidos—. Pronto nos enfrentamos a un dilema más profundo: la desesperanza de quienes ya habían entregado su fe al invierno.</p>
+        </template>
+
+        <!-- Página 27 (Capítulo 9 - Cont.) -->
+        <template>
+            <!-- Título (Continuación) ELIMINADO -->
+            <p class="mt-12">Pero al llegar al tercer grupo, la fortuna nos abandonó. Entre los capturados presentes se encontraba <strong>Kendrick</strong>, el vocero del pueblo.</p>
+            <p>Tras un último intento de Belisiel por resolver las cosas con palabras, la diplomacia se quebró. El combate fue devastador. El poder del invierno se manifestó con toda su fuerza, y la ventisca cayó sobre nosotros sin piedad.</p>
+            <p>Solo Leonard, con su temple y fortaleza, logró mantener al grupo con vida, ayudándonos a levantarnos uno por uno. Malheridos y agotados, fuimos guiados por Kendrick para refugiarnos.</p>
+            <p>Allí, el hombre comenzó a hablar, a explicar, a confesar… aunque las respuestas solo parecían traer nuevas preguntas. Y así, un poco más centrado, el grupo se preparaba para una conversación que, quizás, podría iluminarlos un poco.</p>
+        </template>
+        
+        <!-- Página 28 (En blanco) -->
+        <template>
+             <div class="h-full flex flex-col justify-center items-center text-center">
+                <p class="text-3xl italic text-gray-500">La crónica continúa...</p>
+            </div>
+        </template>
+
+
+    </div> <!-- Fin de #page-storage -->
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const bookCover = document.getElementById('book-cover');
+            const bookContainer = document.getElementById('book-container');
+            
+            const pageLeft = document.getElementById('page-left');
+            const pageRight = document.getElementById('page-right');
+            const prevButton = document.getElementById('prev-page');
+            const nextButton = document.getElementById('next-page');
+            const pageIndicator = document.getElementById('page-indicator');
+            const coverButton = document.getElementById('cover-button');
+            
+            const pageTemplates = document.querySelectorAll('#page-storage template');
+            const pageContents = Array.from(pageTemplates).map(template => template.innerHTML);
+            
+            let currentPage = 0; // Esta será la página actual visible
+            let pagesPerView = 2; // 2 para desktop, 1 para móvil
+            
+            function isMobile() {
+                return window.innerWidth <= 768;
+            }
+
+            function updatePagesPerView() {
+                pagesPerView = isMobile() ? 1 : 2;
+            }
+
+            function renderBook() {
+                updatePagesPerView();
+                
+                let pageNumLeft, pageNumRight;
+
+                if (isMobile()) {
+                    // MODO MÓVIL (Una página)
+                    pageLeft.style.display = 'none'; // Ocultar página izquierda
+                    pageRight.innerHTML = pageContents[currentPage] || '';
+                    
+                    pageNumLeft = currentPage;
+                    pageNumRight = currentPage;
+                    
+                    prevButton.disabled = (currentPage === 0);
+                    nextButton.disabled = (currentPage >= pageContents.length - 1);
+                    pageIndicator.textContent = `Página ${currentPage}`;
+
+                } else {
+                    // MODO ESCRITORIO (Dos páginas)
+                    
+                    // Asegurarse de que la página izquierda sea siempre par
+                    let leftPageIndex = (currentPage % 2 === 0) ? currentPage : currentPage - 1;
+                    let rightPageIndex = leftPageIndex + 1;
+
+                    pageLeft.style.display = 'block';
+                    pageLeft.innerHTML = pageContents[leftPageIndex] || '';
+                    pageRight.innerHTML = pageContents[rightPageIndex] || '';
+                    
+                    pageNumLeft = leftPageIndex;
+                    pageNumRight = rightPageIndex;
+
+                    prevButton.disabled = (leftPageIndex === 0);
+                    nextButton.disabled = (rightPageIndex >= pageContents.length - 1);
+                    pageIndicator.textContent = `Páginas ${pageNumLeft} - ${pageNumRight}`;
+                }
+            }
+
+            function openBook() {
+                bookCover.style.transform = 'translateX(-100vw) rotate(-20deg)';
+                bookCover.style.opacity = '0';
+                setTimeout(() => {
+                    bookCover.style.display = 'none';
+                    bookContainer.style.display = 'flex';
+                    currentPage = 0; // Siempre abrir en la portada interior
+                    renderBook();
+                }, 500); // Coincidir con la transición
+            }
+
+            function closeBook() {
+                bookContainer.style.display = 'none'; // Ocultar libro
+                bookCover.style.display = 'flex'; // Mostrar portada
+                // Forzar un reflow para reiniciar la animación de transición
+                bookCover.offsetHeight; 
+                bookCover.style.transform = 'translateX(0) rotate(0)'; // Resetear posición
+                bookCover.style.opacity = '1';
+                currentPage = 0; // Resetear a la primera página
+            }
+
+            prevButton.addEventListener('click', () => {
+                let decrement = isMobile() ? 1 : 2;
+                currentPage = Math.max(0, currentPage - decrement);
+                renderBook();
+            });
+
+            nextButton.addEventListener('click', () => {
+                let increment = isMobile() ? 1 : 2;
+                if (currentPage + increment < pageContents.length) {
+                    currentPage += increment;
+                }
+                renderBook();
+            });
+
+            bookCover.addEventListener('click', openBook);
+            coverButton.addEventListener('click', closeBook);
+            window.addEventListener('resize', renderBook);
+        });
+    </script>
+
+</body>
+</html>
